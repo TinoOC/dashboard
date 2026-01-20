@@ -18,6 +18,11 @@ COLOR_ACCENT_GREEN = "#9AC8C1"  # Pastel Mint
 COLOR_ACCENT_RED = "#F76C6C"    # Soft Coral
 COLOR_TEXT_MAIN = "#FFFFFF"
 
+# Additional colors for the Weekly Report Tags
+COLOR_TAG_ORANGE = "#E69F73"
+COLOR_TAG_TEAL = "#8EB8B1" 
+COLOR_TAG_GREY = "#666666"
+
 # Soft background colors for the Table Zones
 COLOR_ZONE_GREEN = "rgba(154, 200, 193, 0.15)"
 COLOR_ZONE_RED = "rgba(247, 108, 108, 0.15)"
@@ -53,15 +58,26 @@ st.markdown(
         border-right: 1px solid #444;
     }}
     
+    /* --- TAB HEADER STYLING (2x Bigger & Space Grotesk) --- */
+    button[data-baseweb="tab"] {{
+        background-color: transparent !important;
+    }}
+    
+    button[data-baseweb="tab"] div[data-testid="stMarkdownContainer"] p {{
+        font-family: 'Space Grotesk', sans-serif !important;
+        font-size: 24px !important;
+        font-weight: 700 !important;
+    }}
+    
     /* METRIC CARD STYLING */
     .metric-card {{
         background-color: {COLOR_BG_SOFT};
-        border-radius: 15px;
-        padding: 20px;
+        border-radius: 12px;
+        padding: 25px;
         margin: 10px 0;
         color: {COLOR_TEXT_MAIN} !important;
         border: none;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
     }}
     .metric-val {{
         font-size: 1.8rem;
@@ -90,7 +106,7 @@ st.markdown(
         table-layout: fixed; 
     }}
     
-    /* 1. Super Headers (Winning/Losing Trades) */
+    /* 1. Super Headers */
     .zone-title {{
         text-align: center;
         font-size: 0.9em;
@@ -99,7 +115,7 @@ st.markdown(
         border-bottom: 1px solid #555;
         background-color: {COLOR_BG_SOFT} !important; 
         position: relative; 
-        z-index: 100; /* Masks highlights */
+        z-index: 100; 
     }}
 
     /* 2. Column Headers */
@@ -115,7 +131,7 @@ st.markdown(
         vertical-align: bottom;
         background-color: {COLOR_BG_SOFT} !important; 
         position: relative;
-        z-index: 100; /* Masks highlights */
+        z-index: 100; 
     }}
 
     /* 3. Data Cells */
@@ -159,31 +175,21 @@ st.markdown(
         transition: opacity 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
     }}
 
-    /* --- VERTICAL BEAM (::after) --- */
-    /* Extends infinitely up/down, only on stat cells */
+    /* Vertical Beam */
     .currency-table td.stat-cell::after {{
         left: 0; right: 0; top: -9999px; bottom: -9999px;
         z-index: 1; 
     }}
-    
-    /* Trigger Vertical: Hover on specific stat cell */
-    .currency-table td.stat-cell:hover::after {{
-        opacity: 1;
-    }}
+    .currency-table td.stat-cell:hover::after {{ opacity: 1; }}
 
-    /* --- HORIZONTAL BEAM (::before) --- */
-    /* Fills the cell, applies to ALL cells */
+    /* Horizontal Beam */
     .currency-table td::before {{
         left: 0; right: 0; top: 0; bottom: 0;
         z-index: 55; 
     }}
-
-    /* FIX: Trigger Horizontal if hovering ANYWHERE in the row */
-    .currency-table tr:hover td::before {{
-        opacity: 1;
-    }}
+    .currency-table tr:hover td::before {{ opacity: 1; }}
     
-    /* Text Zoom Effect (On direct hover only) */
+    /* Text Zoom */
     .currency-table td.stat-cell {{
         transition: transform 0.2s ease, text-shadow 0.2s ease;
     }}
@@ -215,7 +221,7 @@ if 'drilldown_filters' not in st.session_state: st.session_state.drilldown_filte
 for key in ['key_eq', 'key_pie', 'key_day', 'key_week', 'key_best_set', 'key_worst_set', 'key_best_factor', 'key_worst_factor', 'key_barcode']:
     if key not in st.session_state: st.session_state[key] = 0
 
-@st.dialog("🔍 Drill Down: Trade Details", width="large")
+@st.dialog("Drill Down: Trade Details", width="large")
 def show_drilldown(full_df):
     filters = st.session_state.drilldown_filters
     if filters is not None:
@@ -318,7 +324,7 @@ def load_data(uploaded_file):
 def calculate_results(df):
     df = df.copy()
     
-    # RENAME ENVIRONMENT COLUMN IF EXISTS
+    # RENAME ENVIRONMENT COLUMN
     env_col = None
     for col in df.columns:
         if "environ" in str(col).lower() or "env" == str(col).lower():
@@ -378,7 +384,6 @@ def calculate_results(df):
             if col_name in row:
                 val = row[col_name]
                 if pd.notna(val) and str(val).strip() != '' and str(val).lower() != 'nan' and str(val) != '0':
-                    # REMOVED PREFIX HERE: only str(val)
                     elements.append(str(val))
         if not elements: return "No Confluences"
         return " + ".join(elements)
@@ -415,7 +420,7 @@ def page_dashboard(df_processed):
     if not df_processed.empty and 'Year' in df_processed.columns:
         available_years = sorted(df_processed['Year'].dropna().unique().astype(int).tolist(), reverse=True)
         year_options = ["All Time"] + available_years
-        selected_year_filter = st.sidebar.radio("📅 Select Year", year_options)
+        selected_year_filter = st.sidebar.radio("Select Year", year_options)
     else:
         selected_year_filter = "All Time"
 
@@ -429,7 +434,7 @@ def page_dashboard(df_processed):
         components.html(html_code, height=400)
 
     if selected_pair != 'All':
-        with st.expander(f"📈 Open Live Chart for {selected_pair}", expanded=False):
+        with st.expander(f"Open Live Chart for {selected_pair}", expanded=False):
             render_tradingview_chart(selected_pair)
 
     tfs = ['All'] + sorted(df_processed['Timeframe'].astype(str).unique().tolist())
@@ -575,7 +580,7 @@ def page_dashboard(df_processed):
             top_5_worst = set_stats.sort_values(by=['WinRate', 'Total'], ascending=[True, False]).head(5)
             
             with row3_col1:
-                st.markdown("### 🏆 Top 5 Sets")
+                st.markdown("### Top 5 Sets")
                 fig_best = px.bar(top_5_best, x='WinRate', y='Confluence_Set', orientation='h', text='Label', color_discrete_sequence=[COLOR_ACCENT_GREEN], custom_data=['Confluence_Set'])
                 fig_best = update_fig_layout(fig_best)
                 fig_best.update_layout(yaxis={'categoryorder':'total ascending'}, title=f"Min {min_trades_threshold} Trades")
@@ -587,7 +592,7 @@ def page_dashboard(df_processed):
                     st.rerun()
 
             with row3_col2:
-                st.markdown("### ⚠️ Top 5 Worst Sets")
+                st.markdown("### Top 5 Worst Sets")
                 fig_worst = px.bar(top_5_worst, x='WinRate', y='Confluence_Set', orientation='h', text='Label', color_discrete_sequence=[COLOR_ACCENT_RED], custom_data=['Confluence_Set'])
                 fig_worst = update_fig_layout(fig_worst)
                 fig_worst.update_layout(yaxis={'categoryorder':'total descending'}, title=f"Min {min_trades_threshold} Trades")
@@ -637,14 +642,16 @@ def page_dashboard(df_processed):
                     color_discrete_map=COLOR_MAP
                 )
                 
+                # FIXED: Removed `weight='bold'`, added `texttemplate` for bolding
                 fig_env.update_traces(
                     textposition='inside', 
                     insidetextanchor='middle',
-                    textfont=dict(color='white', family='Roboto', size=14, weight='bold')
+                    texttemplate='<b>%{text}</b>', 
+                    textfont=dict(color='white', family='Roboto', size=14)
                 )
                 
                 fig_env.update_layout(
-                    height=220, # Match barcode height
+                    height=220, 
                     margin=dict(l=0, r=0, t=10, b=10),
                     showlegend=False,
                     xaxis=dict(showgrid=False, visible=False),
@@ -810,22 +817,37 @@ def render_metric_card_weekly(title, metrics):
         st.markdown(f"""<div class="metric-card"><h3>{title}</h3><p>No data</p></div>""", unsafe_allow_html=True)
         return
     def get_wr_color(wr):
-        if wr >= 50: return COLOR_ACCENT_GREEN
-        if wr > 0: return '#FFA15A'   
-        return '#888888'              
+        if wr >= 50: return COLOR_TAG_TEAL
+        if wr > 0: return COLOR_TAG_ORANGE   
+        return COLOR_TAG_GREY              
     html = f"""
 <div class="metric-card">
-    <h3>{title}</h3>
-    <p style="margin-bottom:15px; color:#aaa;">Total Setups: <b style="color:white">{metrics['total']}</b></p>
-    <div class="metric-row"><span>Executed:</span><span>{metrics['exec']['count']} <span style="color:#aaa; font-size:0.8em;">({metrics['exec']['rate']:.1f}%)</span> <span class="win-tag" style="background-color:{get_wr_color(metrics['exec']['wr'])}">WR: {metrics['exec']['wr']:.1f}%</span></span></div>
-    <div class="metric-row"><span>Missed:</span><span>{metrics['miss']['count']} <span style="color:#aaa; font-size:0.8em;">({metrics['miss']['rate']:.1f}%)</span><span class="win-tag" style="background-color:{get_wr_color(metrics['miss']['wr'])}">WR: {metrics['miss']['wr']:.1f}%</span></span></div>
-    <div class="metric-row"><span>Cancelled:</span><span>{metrics['cancel']['count']} <span class="win-tag" style="background-color:{get_wr_color(metrics['cancel']['wr'])}">WR: {metrics['cancel']['wr']:.1f}%</span></span></div>
+    <div style="font-family:'Space Grotesk'; font-size:28px; font-weight:bold; margin-bottom:5px; color:white;">{title}</div>
+    <div style="font-family:'Roboto'; font-size:16px; color:#888; margin-bottom:25px;">Total Setups: <span style="color:#fff">{metrics['total']}</span></div>
+    <div style="font-family:'Roboto'; font-size:18px; margin-bottom:12px; display:flex; align-items:center;">
+       <span style="font-weight:500; min-width:100px;">Executed:</span>
+       <span style="color:#fff; font-weight:bold; margin-right:8px;">{metrics['exec']['count']}</span>
+       <span style="color:#888; font-size:0.9em; margin-right:15px;">({metrics['exec']['rate']:.1f}%)</span>
+       <span style="background-color:{get_wr_color(metrics['exec']['wr'])}; color:black; padding:2px 8px; border-radius:4px; font-weight:bold; font-size:0.9em;">WR: {metrics['exec']['wr']:.1f}%</span>
+    </div>
+    <div style="font-family:'Roboto'; font-size:18px; margin-bottom:12px; display:flex; align-items:center;">
+       <span style="font-weight:500; min-width:100px;">Missed:</span>
+       <span style="color:#fff; font-weight:bold; margin-right:8px;">{metrics['miss']['count']}</span>
+       <span style="color:#888; font-size:0.9em; margin-right:15px;">({metrics['miss']['rate']:.1f}%)</span>
+       <span style="background-color:{get_wr_color(metrics['miss']['wr'])}; color:black; padding:2px 8px; border-radius:4px; font-weight:bold; font-size:0.9em;">WR: {metrics['miss']['wr']:.1f}%</span>
+    </div>
+    <div style="font-family:'Roboto'; font-size:18px; margin-bottom:12px; display:flex; align-items:center;">
+       <span style="font-weight:500; min-width:100px;">Cancelled:</span>
+       <span style="color:#fff; font-weight:bold; margin-right:8px;">{metrics['cancel']['count']}</span>
+       <span style="margin-right:15px;"></span>
+       <span style="background-color:{get_wr_color(metrics['cancel']['wr'])}; color:black; padding:2px 8px; border-radius:4px; font-weight:bold; font-size:0.9em;">WR: {metrics['cancel']['wr']:.1f}%</span>
+    </div>
 </div>
 """
     st.markdown(html.replace('\n', ''), unsafe_allow_html=True)
 
 def display_week_stats(df, label):
-    st.markdown(f"#### 📅 Period: {label}")
+    st.markdown(f"#### Period: {label}")
     if df.empty:
         st.warning("No data for this period.")
         return
@@ -835,11 +857,11 @@ def display_week_stats(df, label):
     metrics_daily = get_detailed_metrics(df_daily)
     metrics_intraday = get_detailed_metrics(df_intraday)
     c1, c2 = st.columns(2)
-    with c1: render_metric_card_weekly("🌞 Daily (Swing)", metrics_daily)
-    with c2: render_metric_card_weekly("⚡ Intraday (Rest)", metrics_intraday)
+    with c1: render_metric_card_weekly("Daily (Swing)", metrics_daily)
+    with c2: render_metric_card_weekly("Intraday (Rest)", metrics_intraday)
 
 def page_weekly_reports(df_processed):
-    st.header("📝 Weekly Reports")
+    st.header("Weekly Reports")
     tab1, tab2 = st.tabs(["Performance Analysis", "Economic Calendar"])
     with tab1:
         all_years = sorted(df_processed['Year'].dropna().unique().astype(int).tolist())
