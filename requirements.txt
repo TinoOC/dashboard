@@ -1,4 +1,7 @@
 streamlit
 pandas
 plotly
-openpyxl
+yfinance
+feedparser
+beautifulsoup4
+lxml
